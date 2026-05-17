@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>Tổng quan hệ thống</h2>
+    <p>Theo dõi trạng thái SSO, danh tính người dùng và Document Server.</p>
+  </div>
+  <form method="post" action="{{ url_for('request_document_ticket') }}">
+    <button type="submit">Cấp service ticket</button>
+  </form>
+</div>
+
+<div class="grid three">
+  <div class="card metric-card">
+    <div class="label">SSO State</div>
+    <div class="value">{{ 'ON' if session.get('tgt') else 'OFF' }}</div>
+    <div class="subvalue">{{ 'TGT đã được cấp' if session.get('tgt') else 'Người dùng chưa có TGT' }}</div>
+    <div class="kpi-strip">
+      <div class="kpi"><div class="name">TGT</div><div class="num">{{ '1' if session.get('tgt') else '0' }}</div></div>
+      <div class="kpi"><div class="name">Service</div><div class="num">{{ '1' if session.get('service_ticket') else '0' }}</div></div>
+      <div class="kpi"><div class="name">Handshake</div><div class="num">{{ '1' if session.get('mutual_auth_ok') else '0' }}</div></div>
+    </div>
+  </div>
+
+  <div class="card metric-card">
+    <div class="label">User Identity</div>
+    <div class="value">{{ user['role'] }}</div>
+    <div class="subvalue">{{ user['display_name'] }}</div>
+    <div class="status-list" style="margin-top:12px">
+      <div class="status-row"><span class="muted">Cert serial</span><span class="badge">{{ user['cert_serial'][:12] }}…</span></div>
+      <div class="status-row"><span class="muted">Cert status</span><span class="status-chip {{ 'success' if user['cert_status'] == 'active' else 'danger' }}">{{ user['cert_status'] }}</span></div>
+    </div>
+  </div>
+
+  <div class="card metric-card">
+    <div class="label">Document Server</div>
+    <div class="value">{{ 'VALID' if server_cert_valid[0] else 'ERROR' }}</div>
+    <div class="subvalue">{{ server_cert_valid[1] }}</div>
+    <div class="status-row" style="margin-top:12px">
+      <span class="muted">Server certificate</span>
+      <span class="status-chip {{ 'success' if server_cert_valid[0] else 'danger' }}">{{ 'Hợp lệ' if server_cert_valid[0] else 'Không hợp lệ' }}</span>
+    </div>
+  </div>
+</div>
+
+{% if ticket_summary %}
+<div class="card" style="margin-top:20px">
+  <div class="section-head">
+    <div>
+      <h3>Service ticket hiện tại</h3>
+      <p>TGS đã phân phối session key mới cho client và Document Server.</p>
+    </div>
+    <span class="status-chip success">Key Distribution</span>
+  </div>
+  <div class="grid two">
+    <div><pre>{{ ticket_summary | tojson(indent=2) }}</pre></div>
+    <div class="stack">
+      <div class="card compact">
+        <h4>Session key</h4>
+        <code>{{ session.get('service_session_key') }}</code>
+      </div>
+      <div class="card compact">
+        <h4 style="margin-bottom:6px">Ý nghĩa</h4>
+        <p class="muted" style="font-size:.85rem;line-height:1.5">TGS sinh khóa phiên mới và phân phối gián tiếp cho hai bên, giúp tránh trao đổi khóa trực tiếp qua kênh không an toàn.</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<div class="card" style="margin-top:20px">
+  <div class="section-head">
+    <div>
+      <h3>Certificate repository</h3>
+      <p>Danh sách chứng thư user/server trong kho PKI.</p>
+    </div>
+    <span class="badge">X.509</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <tr><th>Serial</th><th>CN</th><th>Loại</th><th>Trạng thái</th><th>Hết hạn</th></tr>
+      {% for cert in certs %}
+      <tr>
+        <td>{{ cert['serial'][:18] }}…</td>
+        <td>{{ cert['common_name'] }}</td>
+        <td><span class="badge">{{ cert['kind'] }}</span></td>
+        <td><span class="status-chip {{ 'success' if cert['status'] == 'active' else 'danger' }}">{{ cert['status'] }}</span></td>
+        <td>{{ cert['expires_at'][:19].replace('T',' ') }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+</div>
+{% endblock %}

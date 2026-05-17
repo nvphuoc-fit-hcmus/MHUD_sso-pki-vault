@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card">
+  <div class="section-head">
+    <div>
+      <h2>Certificate Revocation List (CRL)</h2>
+      <p>Danh sách chứng thư đã bị thu hồi và không còn được chấp nhận khi xác thực.</p>
+    </div>
+    <span class="status-chip danger">Revocation control</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <tr><th>Serial</th><th>CN</th><th>User</th><th>Issued</th><th>Expires</th></tr>
+      {% for cert in revoked %}
+      <tr>
+        <td>{{ cert['serial'][:18] }}…</td>
+        <td>{{ cert['common_name'] }}</td>
+        <td>{{ cert['username'] or '—' }}</td>
+        <td>{{ cert['issued_at'][:19].replace('T',' ') }}</td>
+        <td>{{ cert['expires_at'][:19].replace('T',' ') }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" style="text-align:center;color:var(--text-m);padding:24px">Chưa có certificate nào bị thu hồi.</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+</div>
+{% endblock %}

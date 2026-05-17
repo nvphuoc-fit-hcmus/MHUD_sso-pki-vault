@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>Mini CA / RA</h2>
+    <p>Quản lý issue, renew và revoke certificate cho user và server trong PKI thu nhỏ.</p>
+  </div>
+  <a class="button-link" href="{{ url_for('crl_view') }}">Xem CRL</a>
+</div>
+
+<div class="card" style="margin-bottom:20px">
+  <div class="section-head">
+    <div><h3>Root CA</h3><p>Chứng thư gốc dùng để ký certificate cho hệ thống.</p></div>
+    <span class="status-chip success">CA trusted</span>
+  </div>
+  <pre>{{ ca_cert }}</pre>
+</div>
+
+<div class="card">
+  <div class="section-head">
+    <div><h3>Certificate repository</h3><p>Kho lưu chứng thư user và server cùng trạng thái hiệu lực.</p></div>
+    <span class="badge">Repository</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <tr><th>Serial</th><th>CN</th><th>User</th><th>Loại</th><th>Trạng thái</th><th>Hành động</th></tr>
+      {% for cert in certs %}
+      <tr>
+        <td>{{ cert['serial'][:16] }}…</td>
+        <td>{{ cert['common_name'] }}</td>
+        <td>{{ cert['username'] or '—' }}</td>
+        <td><span class="badge">{{ cert['kind'] }}</span></td>
+        <td><span class="status-chip {{ 'success' if cert['status'] == 'active' else 'danger' }}">{{ cert['status'] }}</span></td>
+        <td>
+          {% if cert['kind'] == 'user' %}
+            <form method="post" action="{{ url_for('renew_certificate', username=cert['username']) }}" class="inline-form"><button type="submit">Renew</button></form>
+          {% endif %}
+          {% if cert['status'] == 'active' %}
+            <form method="post" action="{{ url_for('revoke_certificate', serial=cert['serial']) }}" class="inline-form"><button type="submit" class="danger-btn">Revoke</button></form>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+</div>
+{% endblock %}

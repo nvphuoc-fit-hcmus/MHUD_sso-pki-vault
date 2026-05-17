@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card">
+  <div class="section-head">
+    <div>
+      <h2>Audit Log</h2>
+      <p>Theo dõi đăng nhập, cấp ticket, truy cập file, revoke certificate và các sự kiện bảo mật.</p>
+    </div>
+    <span class="status-chip info">Monitoring</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <tr><th>Thời gian</th><th>Actor</th><th>Event</th><th>Chi tiết</th></tr>
+      {% for log in logs %}
+      <tr>
+        <td>{{ log['created_at'][:19].replace('T',' ') }}</td>
+        <td>{{ log['actor'] }}</td>
+        <td><span class="badge">{{ log['event_type'] }}</span></td>
+        <td>{{ log['detail'] }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+</div>
+{% endblock %}

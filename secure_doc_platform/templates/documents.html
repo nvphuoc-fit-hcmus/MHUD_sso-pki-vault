@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>Tài liệu</h2>
+    <p>Chỉ hiển thị tài liệu phù hợp với role và phiên xác thực hiện tại.</p>
+  </div>
+  <a class="button-link primary" href="{{ url_for('upload_document') }}">Tải lên</a>
+</div>
+
+<div class="grid two" style="margin-bottom:20px">
+  <div class="card compact">
+    <div class="status-row"><span class="muted">Ticket nonce</span><span class="badge">{{ ticket['ticket_nonce'] }}</span></div>
+  </div>
+  <div class="card compact">
+    <div class="status-row"><span class="muted">Role hiện tại</span><span class="status-chip info">{{ user['role'] }}</span></div>
+  </div>
+</div>
+
+<div class="stack">
+{% for doc in docs %}
+  <div class="card">
+    <div class="page-header" style="margin-bottom:0">
+      <div>
+        <div class="file-card-title">
+          <h3>{{ doc['title'] }}</h3>
+          <span class="status-chip info">{{ doc['classification'] }}</span>
+        </div>
+        <div class="doc-meta">
+          <span>Owner: {{ doc['owner_username'] }}</span>
+          <span>Allowed: {{ doc['allowed_roles'] }}</span>
+        </div>
+      </div>
+      <a class="button-link primary" href="{{ url_for('download_document', doc_id=doc['id']) }}">Tải xuống</a>
+    </div>
+    {% if current_user['username'] == doc['owner_username'] or current_user['role'] == 'admin' %}
+    <form method="post" action="{{ url_for('share_document', doc_id=doc['id']) }}" class="share-form">
+      <span class="muted" style="font-size:.82rem">Quyền chia sẻ:</span>
+      {% for role in role_options %}
+        <label><input type="checkbox" name="allowed_roles" value="{{ role }}" {% if role in doc['allowed_roles'].split(',') %}checked{% endif %}> {{ role }}</label>
+      {% endfor %}
+      <button type="submit">Lưu</button>
+    </form>
+    {% endif %}
+  </div>
+{% else %}
+  <div class="card empty-state"><p>Không có tài liệu nào phù hợp với role hiện tại.</p></div>
+{% endfor %}
+</div>
+{% endblock %}

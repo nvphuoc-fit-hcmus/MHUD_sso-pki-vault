@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>Xác thực hai chiều với Document Server</h2>
+    <p>Client ký authenticator bằng private key, server xác minh và gửi lại server proof để hoàn tất phiên tin cậy.</p>
+  </div>
+  <a class="button-link primary" href="{{ url_for('documents') }}">Vào Document Server</a>
+</div>
+
+<div class="grid two">
+  <div class="card">
+    <div class="section-head">
+      <div><h3>Authenticator từ client</h3><p>Chứa định danh, ticket nonce và timestamp.</p></div>
+      <span class="status-chip info">Client proof</span>
+    </div>
+    <pre>{{ authenticator | tojson(indent=2) }}</pre>
+  </div>
+  <div class="card">
+    <div class="section-head">
+      <div><h3>Server proof</h3><p>Document Server chứng minh danh tính bằng certificate và chữ ký.</p></div>
+      <span class="status-chip success">Server proof</span>
+    </div>
+    <pre>{{ server_proof | tojson(indent=2) }}</pre>
+    <p style="margin-top:12px;font-size:.85rem"><strong>Fingerprint server certificate</strong></p>
+    <code>{{ server_fingerprint }}</code>
+  </div>
+</div>
+
+<div class="card" style="margin-top:20px">
+  <div class="section-head">
+    <div><h3>Service ticket đang dùng</h3><p>Ticket gắn với Document Server và khóa phiên hiện hành.</p></div>
+    <span class="badge">Service ticket</span>
+  </div>
+  <pre>{{ ticket | tojson(indent=2) }}</pre>
+</div>
+{% endblock %}

@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đăng nhập — Secure Document Platform</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="login-body">
+
+<div class="login-split">
+
+  <!-- ═══ LEFT — HERO ═══ -->
+  <div class="login-hero">
+    <div class="grid-bg"></div>
+
+    <div class="hero-brand">
+      <div class="brand-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </div>
+      <span>Secure Document Platform</span>
+    </div>
+
+    <h1>Hệ thống chia sẻ tài liệu nội bộ an toàn</h1>
+    <p class="hero-sub">Xác thực SSO ticket-based, quản lý chứng thư số Mini PKI, xác thực hai chiều và phân quyền tài liệu mã hóa — tất cả trong một nền tảng duy nhất.</p>
+
+    <div class="hero-features">
+      <div class="feat-item">
+        <div class="feat-icon blue">AS</div>
+        <div>
+          <strong>Authentication Server</strong>
+          <span>Xác thực người dùng, cấp TGT cho phiên SSO</span>
+        </div>
+      </div>
+      <div class="feat-item">
+        <div class="feat-icon purple">TG</div>
+        <div>
+          <strong>Ticket Granting Server</strong>
+          <span>Sinh service ticket và session key cho Document Server</span>
+        </div>
+      </div>
+      <div class="feat-item">
+        <div class="feat-icon teal">PK</div>
+        <div>
+          <strong>Mini PKI / CA</strong>
+          <span>Issue, validate, renew và revoke certificate X.509</span>
+        </div>
+      </div>
+      <div class="feat-item">
+        <div class="feat-icon amber">DS</div>
+        <div>
+          <strong>Document Server</strong>
+          <span>RBAC, mã hóa Fernet, chia sẻ tài liệu và audit log</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-footer">
+      <span><span class="dot green"></span> KDC</span>
+      <span><span class="dot green"></span> PKI</span>
+      <span><span class="dot green"></span> Document Server</span>
+    </div>
+  </div>
+
+  <!-- ═══ RIGHT — LOGIN FORM ═══ -->
+  <div class="login-form-panel">
+    <div class="login-form-wrap">
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+      <div class="flash-stack">
+        {% for category, message in messages %}
+        <div class="flash {{ category }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+      {% endif %}
+      {% endwith %}
+
+      <h2>Đăng nhập</h2>
+      <p class="form-sub">Nhận TGT từ Authentication Server để bắt đầu phiên bảo mật.</p>
+
+      <form method="post">
+        <div class="form-group">
+          <label for="username">Tài khoản</label>
+          <input id="username" name="username" placeholder="Nhập tài khoản của bạn" autocomplete="username" required>
+        </div>
+        <div class="form-group">
+          <label for="password">Mật khẩu</label>
+          <div class="pw-wrap">
+            <input type="password" id="password" name="password" placeholder="Nhập mật khẩu" autocomplete="current-password" required>
+            <button type="button" class="toggle-pwd" onclick="togglePwd()" aria-label="Hiện/ẩn mật khẩu">
+              <svg id="eyeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+        <button type="submit" class="btn-primary">Đăng nhập</button>
+      </form>
+
+      <button type="button" class="demo-trigger" onclick="openDrawer()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+        Tài khoản demo &amp; hướng dẫn
+      </button>
+
+      <div class="login-footer">© 2026 Secure Document Platform — Đồ án Mã hóa ứng dụng</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ DRAWER — DEMO ACCOUNTS ═══ -->
+<div class="drawer-backdrop" id="drawerBackdrop" onclick="closeDrawer()"></div>
+<aside class="drawer" id="drawer">
+  <div class="drawer-head">
+    <h3>Tài khoản Demo</h3>
+    <button class="drawer-close" onclick="closeDrawer()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div class="drawer-body">
+    <p style="font-size:.85rem;color:var(--text-s);margin-bottom:14px;">Bấm vào tài khoản để điền tự động vào form đăng nhập:</p>
+
+    <div class="demo-card" onclick="fillLogin('admin','admin123')">
+      <div class="demo-avatar a">A</div>
+      <div class="demo-info"><strong>admin</strong><span>admin123</span></div>
+      <span class="demo-role">Quản trị</span>
+    </div>
+    <div class="demo-card" onclick="fillLogin('giangvien','gv123')">
+      <div class="demo-avatar g">G</div>
+      <div class="demo-info"><strong>giangvien</strong><span>gv123</span></div>
+      <span class="demo-role">Giảng viên</span>
+    </div>
+    <div class="demo-card" onclick="fillLogin('nhanvien','nv123')">
+      <div class="demo-avatar n">N</div>
+      <div class="demo-info"><strong>nhanvien</strong><span>nv123</span></div>
+      <span class="demo-role">Nhân viên</span>
+    </div>
+    <div class="demo-card" onclick="fillLogin('sinhvien','sv123')">
+      <div class="demo-avatar s">S</div>
+      <div class="demo-info"><strong>sinhvien</strong><span>sv123</span></div>
+      <span class="demo-role">Sinh viên</span>
+    </div>
+
+    <div class="drawer-section">
+      <h4>Hệ thống bao gồm</h4>
+      <div class="sys-item"><div class="sys-icon">AS</div><div><strong>Authentication Server</strong><span>Xác thực user, cấp TGT</span></div></div>
+      <div class="sys-item"><div class="sys-icon">TG</div><div><strong>Ticket Granting Server</strong><span>Cấp service ticket + session key</span></div></div>
+      <div class="sys-item"><div class="sys-icon">PK</div><div><strong>Mini CA/RA</strong><span>Issue, renew, revoke certificate</span></div></div>
+      <div class="sys-item"><div class="sys-icon">DS</div><div><strong>Document Server</strong><span>RBAC, mã hóa file, audit log</span></div></div>
+    </div>
+  </div>
+</aside>
+
+<script>
+function togglePwd(){
+  const p=document.getElementById('password'),ic=document.getElementById('eyeIcon');
+  if(p.type==='password'){p.type='text';ic.innerHTML='<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>';}
+  else{p.type='password';ic.innerHTML='<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';}
+}
+function openDrawer(){document.getElementById('drawer').classList.add('open');document.getElementById('drawerBackdrop').classList.add('open')}
+function closeDrawer(){document.getElementById('drawer').classList.remove('open');document.getElementById('drawerBackdrop').classList.remove('open')}
+function fillLogin(u,p){document.getElementById('username').value=u;document.getElementById('password').value=p;closeDrawer()}
+</script>
+</body>
+</html>
